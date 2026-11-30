@@ -7,7 +7,7 @@
 | Release ZIP | `ProbablyStolen_Korean_20261120.zip` | `276878fcb4dee6928edf4da461fcb4d5a5867ac7485788ebebd2c8df0f89768e` |
 | Windows installer EXE | `ProbablyStolen_한글패치설치.exe` | `cfd60efc785c1af09479a902efa08e166026341f8d929d0606d901dcb4444b81` |
 
-The Windows installer uses PyInstaller with Python 3.13.
+The Windows installer uses PyInstaller with Python 3.13. [View the build recipe and PyInstaller configuration](build/).
 
 ## Installer source
 

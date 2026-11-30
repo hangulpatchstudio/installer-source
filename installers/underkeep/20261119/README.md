@@ -7,7 +7,7 @@
 | Release ZIP | `Underkeep_Korean_20261119_live.zip` | `9c9a5fdbb41ca1b748cccbb99706c27ba8b795a655c597636186245ab39e880b` |
 | Windows installer EXE | `Underkeep_Korean_Setup.exe` | `d71cccb67aa3bcb2d6314c3d30c07bf74a2eb26cbc87bad40f3b26873ae1f120` |
 
-The Windows installer uses PyInstaller with Python 3.13.
+The Windows installer uses PyInstaller with Python 3.13. [View the build recipe and PyInstaller configuration](build/).
 
 ## Installer source
 

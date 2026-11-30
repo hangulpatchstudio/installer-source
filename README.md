@@ -9,6 +9,8 @@ This repository documents public Windows installers by game and patch release. E
 - [Probably Stolen 20261120](installers/probably-stolen/20261120/) includes the installer UI, install and uninstall engine, and checksums for the public ZIP and the installer EXE.
 - [Underkeep 20261119](installers/underkeep/20261119/) includes the same evidence for the standard Windows release.
 
+The reference releases also include their Windows build recipes and PyInstaller configurations. [Probably Stolen build](installers/probably-stolen/20261120/build/) · [Underkeep build](installers/underkeep/20261119/build/)
+
 ## Verify a download
 
 1. Open the game and release directory below and use the official download link.
