@@ -25,6 +25,7 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 
 | Patch | Release | Installer source |
 | --- | --- | --- |
+| 커스 오브 레스트헤이븐 (Curse of Resthaven) | [20261201](installers/curse-of-resthaven/20261201/) | Verified |
 | Am I Nima | [20261130](installers/am-i-nima/20261130/) | Verified |
 | 블러드 웨스트 (Blood West) | [20261129](installers/blood-west/20261129/) | Verified |
 | 커스 오브 레스트헤이븐 (Curse of Resthaven) | [20261127](installers/curse-of-resthaven/20261127/) | Verified |
