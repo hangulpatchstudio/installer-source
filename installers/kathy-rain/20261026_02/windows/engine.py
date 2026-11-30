@@ -1,0 +1,294 @@
+"""Kathy Rain 한글패치 설치·제거 (2026-10-22, Claude Opus 5.5) — 설치 마법사(installer.py)와 검사(verify_installer.py)가 함께 쓴다.
+
+게임 원본은 덮어쓰지 않는다. 하는 일은 셋뿐이다.
+  1. 원래 KathyRain.exe(엔진 + 게임 데이터)를 KathyRain.ags 로 **이름만** 바꾼다.
+  2. AGS 3.6.2 엔진을 KathyRain.exe 로 넣고, 한글 파일(번역·글꼴·플러그인·그림 묶음·SDL2)을 더한다(원래 없는 파일만).
+  3. acsetup.cfg 에 datafile=KathyRain.ags · translation=Korean · [log] file=all:info 를 적는다(원본은 기록 폴더에 보관).
+제거는 거꾸로: 더한 파일을 해시가 같을 때만 지우고, .ags 를 exe 로 되돌리고, acsetup.cfg 를 원본으로 돌린다.
+스팀이 파일 검사·업데이트로 원래 exe 를 되돌려 놓은 경우(.ags 가 남음)도 다시 설치·제거할 수 있다.
+"""
+from pathlib import Path, PurePosixPath
+import hashlib, json, os, shutil, subprocess, tempfile, zipfile
+
+EXE = 'KathyRain.exe'
+AGS = 'KathyRain.ags'
+CFG = 'acsetup.cfg'
+RECORD_DIR = '_hangulpatch_backup'
+RECORD = RECORD_DIR + '/installed_manifest.json'
+ORIG_SIZE = 197487159          # 스팀판 1.0.4 KathyRain.exe
+CLIB_TAIL = b'CLIB\x01\x02\x03\x04SIGE'
+VERSION = '20261026_02'
+
+
+def sha(data): return hashlib.sha256(data).hexdigest()
+
+
+def sha_file(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def running():
+    if os.name != 'nt':
+        return False
+    # 읽기만 한다 — 게임을 켜거나 끄지 않는다.
+    r = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq ' + EXE, '/FO', 'CSV', '/NH'], capture_output=True, creationflags=0x08000000)
+    return ('"' + EXE + '"').encode() in r.stdout
+
+
+def is_original_exe(p):
+    """원래 스팀판 KathyRain.exe(끝에 게임 데이터 묶음이 붙은 것)인가."""
+    if not p.is_file() or p.stat().st_size != ORIG_SIZE:
+        return False
+    with open(p, 'rb') as f:
+        f.seek(-12, 2)
+        return f.read(12) == CLIB_TAIL
+
+
+def safe(game, rel):
+    p = PurePosixPath(rel)
+    if p.is_absolute() or not p.parts or '..' in p.parts or ':' in rel or '\\' in rel:
+        raise ValueError('배포물 경로 검사에 실패했습니다.')
+    dest = (game / Path(*p.parts)).resolve()
+    if not dest.is_relative_to(game) or dest == game:
+        raise ValueError('게임 폴더 밖의 경로입니다.')
+    return dest
+
+
+def allowed(rel):
+    """설치기가 만들 수 있는 파일 — 이 밖의 경로는 배포물에 있어도 거부한다."""
+    if rel in (EXE, 'SDL2.dll', 'agsspritefont.dll', 'agsteam.dll', 'agsspritefont_kr.cfg', 'Korean.tra', 'kathyrain_images.krim'):
+        return True
+    if rel.startswith('agsfnt') and rel.endswith('.ttf') and rel[6:-4].isdigit():
+        return True
+    return rel.startswith('hangulpatch_licenses/') and rel.count('/') == 1
+
+
+def load_record(game):
+    p = safe(game, RECORD)
+    if not p.exists():
+        return None
+    data = json.loads(p.read_text('utf-8'))
+    for rel, h in data.get('files', {}).items():
+        safe(game, rel)
+        if not allowed(rel) or not isinstance(h, str) or len(h) != 64:
+            raise ValueError('설치 기록이 손상되었습니다.')
+    return data
+
+
+def validate_game(game):
+    game = Path(game).resolve()
+    if not (game / EXE).is_file() or not (game / 'speech.vox').is_file():
+        raise ValueError('KathyRain.exe 가 있는 Kathy Rain 설치 폴더를 선택해 주세요.')
+    if running():
+        raise ValueError('게임을 완전히 종료한 뒤 다시 실행해 주세요.')
+    return game
+
+
+def set_cfg(text, section, key, value):
+    """acsetup.cfg 의 [section] key=value 를 쓴다(없으면 만든다). 줄 끝은 CRLF."""
+    lines = text.splitlines()
+    out, cur, done, has_sec = [], None, False, False
+    for ln in lines:
+        s = ln.strip()
+        if s.startswith('[') and s.endswith(']'):
+            if cur == section and not done:
+                out.append('%s=%s' % (key, value)); done = True
+            cur = s[1:-1]; has_sec |= cur == section
+        elif cur == section and s.split('=', 1)[0].strip() == key:
+            if not done:
+                out.append('%s=%s' % (key, value)); done = True
+            continue
+        out.append(ln)
+    if not done:
+        if not has_sec:
+            out.append('[%s]' % section)
+        out.append('%s=%s' % (key, value))
+    return '\r\n'.join(out) + '\r\n'
+
+
+def atomic(p, data):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix='.kathyrain-', dir=p.parent)
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(data)
+        os.replace(tmp, p)
+    finally:
+        if Path(tmp).exists():
+            Path(tmp).unlink()
+
+
+def _restore_after_steam(game, rec, log):
+    """스팀이 원래 exe 를 되돌려 놓았다 — 남은 .ags 는 같은 원본이면 지운다."""
+    ags = game / AGS
+    if ags.exists():
+        if ags.stat().st_size != ORIG_SIZE or (rec and rec.get('ags_sha256') and sha_file(ags) != rec['ags_sha256']):
+            raise ValueError('KathyRain.ags 가 원래 게임 데이터와 다릅니다. 손으로 확인해 주세요.')
+        ags.unlink()
+        log('스팀이 되돌린 원래 실행 파일을 확인했습니다. 남은 KathyRain.ags 를 정리했습니다.')
+
+
+def install(game, payload, log=lambda s: None, fail_after=None):
+    game = validate_game(game)
+    rec = load_record(game)
+    exe, ags, cfg = game / EXE, game / AGS, game / CFG
+    with zipfile.ZipFile(payload) as z:
+        names = z.namelist()
+        if len(names) != len(set(names)):
+            raise ValueError('중복된 배포 경로입니다.')
+        man = json.loads(z.read('manifest.json'))
+        if set(names) != {'manifest.json', *man['files']}:
+            raise ValueError('배포물 목록이 다릅니다.')
+        data = {}
+        for rel, h in man['files'].items():
+            if not allowed(rel) or rel.startswith(RECORD_DIR):
+                raise ValueError('허용하지 않는 배포 경로: ' + rel)
+            safe(game, rel)
+            b = z.read(rel)
+            if sha(b) != h:
+                raise ValueError('설치 자료가 손상되었습니다: ' + rel)
+            data[rel] = b
+    engine_sha = man['files'][EXE]
+
+    # 지금 상태 가리기
+    if is_original_exe(exe):
+        if ags.exists():
+            _restore_after_steam(game, rec, log)
+        rec = None if rec is None else rec      # 기록이 남아 있으면 아래 파일 비교에 쓴다(우리 것만 덮는다)
+        fresh = True
+    elif exe.is_file() and sha_file(exe) in ({engine_sha} | ({rec['files'].get(EXE)} if rec else set())):
+        if not rec or not ags.exists() or not is_original_exe(ags):
+            raise ValueError('설치 기록 또는 KathyRain.ags 가 없습니다. 게임 파일 검사로 원래대로 돌린 뒤 다시 설치해 주세요.')
+        fresh = False
+    else:
+        raise ValueError('KathyRain.exe 가 원래 스팀판(1.0.4)도, 이 한글패치의 엔진도 아닙니다. 게임 파일 검사 뒤 다시 실행해 주세요.')
+
+    previous = rec['files'] if rec else {}
+    staged = {}
+    for rel, b in data.items():
+        if rel == EXE:
+            continue
+        dest = game / Path(*PurePosixPath(rel).parts)
+        cur = sha_file(dest) if dest.exists() else None
+        if cur is not None and cur not in (sha(b), previous.get(rel)):
+            raise ValueError('다른 패치 또는 수정된 파일과 충돌합니다: ' + rel)
+        if cur != sha(b):
+            staged[rel] = b
+    obsolete = [r for r, h in previous.items() if r not in data and r != EXE and (game / r).is_file() and sha_file(game / r) == h]
+
+    # acsetup.cfg — 처음 설치면 원본을 보관한다(없던 파일이면 없음을 기록)
+    record_dir = safe(game, RECORD_DIR)
+    cfg_backup = record_dir / 'acsetup.cfg.orig'
+    cfg_existed = rec['cfg_existed'] if rec and 'cfg_existed' in rec else cfg.exists()
+    base_cfg = cfg_backup.read_bytes() if cfg_backup.exists() else (cfg.read_bytes() if cfg.exists() else b'')
+    text = base_cfg.decode('latin-1')
+    text = set_cfg(text, 'misc', 'datafile', AGS)
+    text = set_cfg(text, 'language', 'translation', 'Korean')
+    # 버그 제보용 엔진 기록 — %USERPROFILE%/Saved Games/Adventure Game Studio/ags.log (실행마다 덮어씀, 3~4KB. 2026-10-22 확인)
+    text = set_cfg(text, 'log', 'file', 'all:info')
+    new_cfg = text.encode('latin-1')
+
+    # 되돌리기용 사본(덮을 파일·지울 파일·cfg)을 먼저 만든다
+    temp = Path(tempfile.mkdtemp(prefix='kathyrain-rollback-'))
+    undo = {}
+    renamed = False
+    done = 0
+    try:
+        for rel in list(staged) + obsolete + [CFG]:
+            p = game / rel
+            if p.exists():
+                bk = temp / ('%d.bin' % len(undo)); shutil.copy2(p, bk); undo[rel] = bk
+            else:
+                undo[rel] = None
+        if fresh:
+            record_dir.mkdir(exist_ok=True)
+            if cfg.exists() and not cfg_backup.exists():
+                shutil.copy2(cfg, cfg_backup)
+            ags_sha = sha_file(exe)
+            os.replace(exe, ags)
+            renamed = True
+            log('원래 KathyRain.exe 를 KathyRain.ags 로 이름만 바꿨습니다.')
+            atomic(exe, data[EXE])
+        else:
+            ags_sha = rec.get('ags_sha256') or sha_file(ags)
+            if sha_file(exe) != engine_sha:
+                undo[EXE] = temp / 'exe.bin'; shutil.copy2(exe, undo[EXE]); atomic(exe, data[EXE])
+        for rel, b in staged.items():
+            atomic(safe(game, rel), b); done += 1
+            if fail_after is not None and done >= fail_after:
+                raise RuntimeError('시험용 실패')
+        for rel in obsolete:
+            safe(game, rel).unlink()
+        atomic(cfg, new_cfg)
+        files = {r: sha(b) for r, b in data.items()}
+        record = {'version': man['version'], 'tr_round': man['tr_round'], 'files': files, 'ags_sha256': ags_sha,
+                  'cfg_existed': cfg_existed, 'renamed': {EXE: AGS}}
+        atomic(safe(game, RECORD), json.dumps(record, ensure_ascii=False, indent=1).encode('utf-8'))
+        log('한글 파일 %d개를 넣었습니다(배포 %s).' % (len(staged) + (1 if fresh else 0), man['version']))
+        return record
+    except Exception:
+        for rel, bk in undo.items():
+            p = game / rel
+            if bk is None:
+                if p.exists() and rel != EXE:
+                    p.unlink()
+            else:
+                shutil.copy2(bk, p)
+        if renamed:
+            if exe.exists():
+                exe.unlink()
+            os.replace(ags, exe)
+            if cfg_backup.exists() and not rec:
+                cfg_backup.unlink()
+            if record_dir.exists() and not any(record_dir.iterdir()):
+                record_dir.rmdir()
+        raise
+    finally:
+        shutil.rmtree(temp, ignore_errors=True)
+
+
+def uninstall(game, log=lambda s: None):
+    game = validate_game(game)
+    rec = load_record(game)
+    if not rec:
+        raise ValueError('이 폴더에는 한글패치 설치 기록이 없습니다.')
+    exe, ags, cfg = game / EXE, game / AGS, game / CFG
+    preserved = []
+    for rel, h in rec['files'].items():
+        if rel == EXE:
+            continue
+        p = safe(game, rel)
+        if p.is_file():
+            if sha_file(p) == h:
+                p.unlink()
+            else:
+                preserved.append(rel)
+    lic = game / 'hangulpatch_licenses'
+    if lic.is_dir() and not any(lic.iterdir()):
+        lic.rmdir()
+    # 실행 파일 되돌리기
+    if is_original_exe(exe):
+        if ags.exists():
+            _restore_after_steam(game, rec, log)
+    else:
+        if exe.is_file() and sha_file(exe) == rec['files'].get(EXE):
+            if not ags.exists():
+                raise ValueError('KathyRain.ags 가 없어 원래 실행 파일을 되돌릴 수 없습니다. 스팀의 게임 파일 검사를 써 주세요.')
+            exe.unlink()
+            os.replace(ags, exe)
+        elif exe.exists():
+            preserved.append(EXE)
+    # acsetup.cfg
+    record_dir = safe(game, RECORD_DIR)
+    bk = record_dir / 'acsetup.cfg.orig'
+    if bk.exists():
+        shutil.copy2(bk, cfg)
+    elif not rec.get('cfg_existed', True) and cfg.exists():
+        cfg.unlink()
+    shutil.rmtree(record_dir, ignore_errors=True)
+    log('한글패치를 제거했습니다.' + (' 바뀐 파일은 남겨 두었습니다: ' + ', '.join(preserved) if preserved else ''))
+    return {'preserved_modified': preserved}

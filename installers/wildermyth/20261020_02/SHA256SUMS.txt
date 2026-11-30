@@ -1,0 +1,2 @@
+1a177c35b0e7ad81ba9f96b9404a2029e875c8b436eff691919adc2333f47c2b  wildermyth-20261020_02-exe.zip
+9d2dbb13d7d13bfa4a947d1b9188f8613cb9cc679607b041eb41e4bcafa9e53c  wildermyth-20261020_02/Wildermyth_한글패치설치.exe

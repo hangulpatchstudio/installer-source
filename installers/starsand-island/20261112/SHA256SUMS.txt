@@ -1,0 +1,2 @@
+cc675c884bed39d1b14a5d731de3f3f389ebd775a6498f1e520a3f5cd40d5c44  starsand-island-20261112-exe.zip
+9daf5b0b2e14fae087c7b9e81f8dc6ee6f495c9faf7db3f2756f69d80d3c0402  starsand-island-20261112/StarsandIsland_한글패치설치.exe

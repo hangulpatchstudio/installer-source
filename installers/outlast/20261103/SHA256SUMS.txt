@@ -1,0 +1,2 @@
+4dfe38d25ad24c224772e5ab8c351f8c27cb22061b70a420ad26c25769ba4def  Outlast_Korean_20261103.zip
+c22bc77ea4819595b55e92c5d3a6cdcd12098b3ccfaf8fc3046fe224e5a77353  Outlast_Korean_20261103/OutlastKoreanSetup.exe
