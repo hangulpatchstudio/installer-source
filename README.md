@@ -25,6 +25,7 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 
 | Patch | Release | Installer source |
 | --- | --- | --- |
+| Welcome to Elderfield | [20261208](installers/welcome-to-elderfield/20261208/) | Verified |
 | Little Rocket Lab (리틀 로켓 랩) | [20261206](installers/little-rocket-lab/20261206/) | Verified |
 | 스타샌드 아일랜드 (Starsand Island) | [20261204](installers/starsand-island/20261204/) | Verified |
 | 커스 오브 레스트헤이븐 (Curse of Resthaven) | [20261201](installers/curse-of-resthaven/20261201/) | Verified |
