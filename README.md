@@ -25,6 +25,7 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 
 | Patch | Release | Installer source |
 | --- | --- | --- |
+| Probably Stolen | [20261210](installers/probably-stolen/20261210/) | Verified |
 | Welcome to Elderfield | [20261208](installers/welcome-to-elderfield/20261208/) | Verified |
 | Little Rocket Lab (리틀 로켓 랩) | [20261206](installers/little-rocket-lab/20261206/) | Verified |
 | 스타샌드 아일랜드 (Starsand Island) | [20261204](installers/starsand-island/20261204/) | Verified |

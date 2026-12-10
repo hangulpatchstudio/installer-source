@@ -1,0 +1,2 @@
+0b06e77a4e15690b437fccdb353efc27c69c601625272f7232137caddcfd57c0  ProbablyStolen_Korean_20261210.zip
+c708144d7983eb2f394dacb2cfc9fb9bfe27269e79172c85b138ca93b5be5289  ProbablyStolen_한글패치설치.exe
