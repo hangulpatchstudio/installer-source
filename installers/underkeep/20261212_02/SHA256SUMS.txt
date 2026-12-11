@@ -1,0 +1,2 @@
+af4ee48cf7560b1d4fde044a2449f036e24f64fb9d94c53172b4236a6cc85f06  Underkeep_Korean_20261212_02_live.zip
+d51dee055d8d52e4cbcb6ae8844a5dbb514531938577aab75e4bea01ef7dc02a  Underkeep_Korean_Setup.exe
