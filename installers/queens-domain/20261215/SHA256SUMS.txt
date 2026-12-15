@@ -1,0 +1,2 @@
+42977ec91c8da8df38321aa64474a0ddd402322b63eaaa68b877c925b6f383ef  QueensDomain_Korean_20261215.zip
+37caef7fb1138669174a60a10a5f5261a904019e9ad67b7d2301f0f1ccd2eb07  QueensDomain_Korean_Setup.exe
