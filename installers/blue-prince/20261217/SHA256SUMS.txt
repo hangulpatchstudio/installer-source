@@ -1,0 +1,2 @@
+64d5d6f5727de50a772eb38365aa12d7af6c7bff01b547900c258fbeac32705c  BluePrince_Korean_20261217_Release.zip
+c937bd5674e2037384e98be887d1e428d53e81d5d6ca5b4c2e91f02d7d9b655a  BluePrince_Korean_Setup.exe
