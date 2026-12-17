@@ -30,6 +30,7 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 | 언더킵 (Underkeep) | [20261212_02](installers/underkeep/20261212_02/) | Verified |
 | 언더킵 (Underkeep) | [20261212](installers/underkeep/20261212/) | Verified |
 | Probably Stolen | [20261212](installers/probably-stolen/20261212/) | Verified |
+| 스타샌드 아일랜드 (Starsand Island) | [20261217](installers/starsand-island/20261217/) | Verified |
 | 스타샌드 아일랜드 (Starsand Island) | [20261211](installers/starsand-island/20261211/) | Verified |
 | Probably Stolen | [20261210](installers/probably-stolen/20261210/) | Verified |
 | Welcome to Elderfield | [20261208](installers/welcome-to-elderfield/20261208/) | Verified |
