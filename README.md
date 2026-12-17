@@ -25,6 +25,8 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 
 | Patch | Release | Installer source |
 | --- | --- | --- |
+| 언더킵 (Underkeep) | [20261218_02](installers/underkeep/20261218_02/) | Verified |
+| 언더킵 (Underkeep) | [20261218](installers/underkeep/20261218/) | Verified |
 | Am I Nima | [20261212](installers/am-i-nima/20261212/) | Verified |
 | Probably Stolen | [20261212_02](installers/probably-stolen/20261212_02/) | Verified |
 | 언더킵 (Underkeep) | [20261212_02](installers/underkeep/20261212_02/) | Verified |
