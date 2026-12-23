@@ -1,0 +1,14 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(2026,12,23,0), prodvers=(2026,12,23,0), mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0,0)),
+  kids=[
+    StringFileInfo([StringTable('041204B0', [
+      StringStruct('CompanyName', 'SummerSpring (hangulpatchstudio.com)'),
+      StringStruct('FileDescription', 'Tiny Rogues 알파 한글패치 설치 프로그램'),
+      StringStruct('FileVersion', '20261223'),
+      StringStruct('InternalName', 'TinyRogues_Alpha_Korean_Setup'),
+      StringStruct('OriginalFilename', 'TinyRogues_Alpha_Korean_Setup.exe'),
+      StringStruct('ProductName', 'Tiny Rogues Alpha Korean Patch'),
+      StringStruct('ProductVersion', '20261223')])]),
+    VarFileInfo([VarStruct('Translation', [0x0412, 1200])])
+  ]
+)
