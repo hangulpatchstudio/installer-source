@@ -25,6 +25,7 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 
 | Patch | Release | Installer source |
 | --- | --- | --- |
+| 더 길드1 리메이크: 유로파 1410 (The Guild 1 Remake: Europa 1410) | [20261224](installers/the-guild-europa-1410/20261224/) | Verified |
 | 레카 (REKA) | [20261223](installers/reka/20261223/) | Verified |
 | 캐쥬얼티스 언노운 (Casualties: Unknown) | [20261223](installers/casualties-unknown/20261223/) | Verified |
 | 타이니 로그 (Tiny Rogues) · Steam alpha | [20261223](installers/tiny-rogues/20261223/) | Verified |
@@ -41,6 +42,7 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 | Welcome to Elderfield | [20261208](installers/welcome-to-elderfield/20261208/) | Verified |
 | Little Rocket Lab (리틀 로켓 랩) | [20261206](installers/little-rocket-lab/20261206/) | Verified |
 | 스타샌드 아일랜드 (Starsand Island) | [20261204](installers/starsand-island/20261204/) | Verified |
+| 더 길드1 리메이크: 유로파 1410 (The Guild 1 Remake: Europa 1410) | [20261204](installers/the-guild-europa-1410/20261204/) | Verified |
 | 커스 오브 레스트헤이븐 (Curse of Resthaven) | [20261201](installers/curse-of-resthaven/20261201/) | Verified |
 | Am I Nima | [20261130](installers/am-i-nima/20261130/) | Verified |
 | 블러드 웨스트 (Blood West) | [20261129](installers/blood-west/20261129/) | Verified |
