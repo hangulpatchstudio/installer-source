@@ -1,0 +1,2 @@
+93e46f402e77a3cbfabe1370e65230752df3fd1c6768d4d0868188b2cdb0f36e  CasualtiesUnknown_Korean_20261223.zip
+624d59320679b6d4b28dfaa9eeac3f09c2c64c043c4f21f636509063b3860911  CasualtiesUnknown_한글패치설치.exe
