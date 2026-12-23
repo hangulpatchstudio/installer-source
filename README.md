@@ -25,6 +25,7 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 
 | Patch | Release | Installer source |
 | --- | --- | --- |
+| 타이니 로그 (Tiny Rogues) · Steam alpha | [20261223](installers/tiny-rogues/20261223/) | Verified |
 | 언더킵 (Underkeep) | [20261218_02](installers/underkeep/20261218_02/) | Verified |
 | 언더킵 (Underkeep) | [20261218](installers/underkeep/20261218/) | Verified |
 | Am I Nima | [20261212](installers/am-i-nima/20261212/) | Verified |
