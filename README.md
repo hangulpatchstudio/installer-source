@@ -25,6 +25,7 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 
 | Patch | Release | Installer source |
 | --- | --- | --- |
+| 디필레이드 (Defilade) | [20261226](installers/defilade/20261226/) | Verified |
 | 타이니 로그 (Tiny Rogues) · Steam alpha | [20261225](installers/tiny-rogues/20261225/) | Verified |
 | Prehistoric Kingdom (프리히스토릭 킹덤) | [20261225](installers/prehistoric-kingdom/20261225/) | Verified |
 | Prehistoric Kingdom (프리히스토릭 킹덤) | [20261223](installers/prehistoric-kingdom/20261223/) | Verified |

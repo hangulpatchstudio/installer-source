@@ -1,0 +1,24 @@
+# Defilade installer 20261226
+
+[Installation guide](https://hangulpatchstudio.com/g/defilade) · [Release ZIP](https://hangulpatchstudio.com/dl/202) · [Checksums](SHA256SUMS.txt)
+
+This is the standard Windows and Steam Deck package for game 0.1.275, Steam build 27672840. The Korean patch uses translation review round 3. The game's own files are not modified.
+
+| File | SHA-256 |
+| --- | --- |
+| Defilade_Korean_20261226.zip | `b7cad055c24fd17085e52d23a89e327b99c979714491ad72e34a57b2e35bb546` |
+| Defilade_한글패치설치.exe inside the ZIP | `5fa74b05609236f8f563025cfbc16b67bad9c52f6c8ca11d29d168b6c71f2a34` |
+
+VirusTotal reports: [ZIP](https://www.virustotal.com/gui/file/b7cad055c24fd17085e52d23a89e327b99c979714491ad72e34a57b2e35bb546) · [EXE](https://www.virustotal.com/gui/file/5fa74b05609236f8f563025cfbc16b67bad9c52f6c8ca11d29d168b6c71f2a34)
+
+## What it installs
+
+The installer adds `winmm.dll` and a `HangulPatch` folder next to `Defilade.exe`. `winmm.dll` forwards every call to the Windows library of the same name and asks the game engine to mount the Korean pack from that folder. On Steam Deck the launch option `WINEDLLOVERRIDES="winmm=n,b" %command%` lets Proton load it.
+
+If another mod already placed a `winmm.dll` there, the installer keeps a copy under `.hps-defilade/original` in the game folder and puts it back on uninstall. Saves and game settings are left alone.
+
+## Verification
+
+The Windows wizard [installer.py](windows/installer.py) and [engine.py](windows/engine.py) compiled to the code objects extracted from the release EXE. The [Steam Deck script](steam-deck/deck_install.py) matches the ZIP member byte for byte. Both installers use the same external payload.zip and verify its SHA-256 before installing.
+
+The build used [Python 3.13.17](https://www.python.org/), Tkinter, and [PyInstaller 6.21.0](https://pyinstaller.org/) on Windows x64, with --onefile --windowed --noupx, a version resource, and embedded build.json, banner.png, icon.ico and payload.zip. Licenses for the bundled Korean fonts are in `HangulPatch/LICENSES`.
