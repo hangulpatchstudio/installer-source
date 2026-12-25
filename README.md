@@ -25,6 +25,9 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 
 | Patch | Release | Installer source |
 | --- | --- | --- |
+| Prehistoric Kingdom (프리히스토릭 킹덤) | [20261225](installers/prehistoric-kingdom/20261225/) | Verified |
+| Prehistoric Kingdom (프리히스토릭 킹덤) | [20261223](installers/prehistoric-kingdom/20261223/) | Verified |
+| Prehistoric Kingdom (프리히스토릭 킹덤) | [20261218](installers/prehistoric-kingdom/20261218/) | Verified |
 | Probably Stolen | [20261224_02](installers/probably-stolen/20261224_02/) | Verified |
 | Probably Stolen | [20261224](installers/probably-stolen/20261224/) | Verified |
 | 더 길드1 리메이크: 유로파 1410 (The Guild 1 Remake: Europa 1410) | [20261224](installers/the-guild-europa-1410/20261224/) | Verified |
