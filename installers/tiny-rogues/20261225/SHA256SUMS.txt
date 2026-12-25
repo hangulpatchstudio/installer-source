@@ -1,0 +1,2 @@
+8cf0451ce17945c2dea3539020899d63b87be4ed6b34dc73118fb6141a243a75  tiny-rogues-alpha-20261225.zip
+c64a121c362e2512dec57ba22eba32cc35bced678aa83d6d78b37a178d0a53df  TinyRogues_Alpha_Korean_Setup.exe
