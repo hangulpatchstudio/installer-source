@@ -6,9 +6,11 @@ This directory contains the Windows wizard and the shared installation engine fo
 
 The Windows ZIP contains the installer and its companion files. The installer needs these files next to it. Verify the whole archive before extracting it, then verify the installer independently.
 
+The archive was repackaged on 2026-12-28 under the same version number. Microsoft Defender had started blocking the original single-file installer during download as Trojan:Win32/Cloxer. The two Python source files are unchanged. The installer now keeps its Python runtime in a folder next to the executable.
+
 ~~~text
-578609e5a449b740fea57a4198588ed4779fd54cc2cb8b86a05d0e818022d575  Prehistoric-Kingdom-20261225.zip
-aa7f4aa0d1e4aefead7520cdb15ab400622aed202b4615f4d1e8d22b6d8c7265  Prehistoric-Kingdom_한글패치적용.exe
+e7736bc8523f6cf3f30369f2670a17f01e1b9cb70b15a914e7db992dcdc9b3db  Prehistoric-Kingdom-20261225.zip
+0b51f1ec2ecaa1f8efc5ed6c90ad946dfb6211aed13218ea206aba9e9dffb3a3  Prehistoric-Kingdom_한글패치적용.exe
 ~~~
 
 ## Build
@@ -16,8 +18,10 @@ aa7f4aa0d1e4aefead7520cdb15ab400622aed202b4615f4d1e8d22b6d8c7265  Prehistoric-Ki
 This release used Windows x64, CPython 3.13.17 with Tkinter and PyInstaller 6.21.0. Keep both .py files and icon.ico together in the same folder. PYTHONHASHSEED was 0 and SOURCE_DATE_EPOCH was 1798124400. From that folder run
 
 ~~~text
-python -m PyInstaller --onefile --noconfirm --noupx --windowed --icon icon.ico --name "Prehistoric-Kingdom_한글패치적용" apply_gui.py
+python -m PyInstaller --onedir --contents-directory "설치기 파일(압축을 모두 풀어야 열려요)" --noconfirm --noupx --windowed --icon icon.ico --name "Prehistoric-Kingdom_한글패치적용" apply_gui.py
 ~~~
+
+The published folder omits api-ms-win-*.dll and ucrtbase.dll because Windows 10 and 11 provide them.
 
 Build metadata and local environment differences can change a rebuilt executable's hash. The published hashes identify the distributed files only.
 
@@ -32,5 +36,5 @@ Build metadata and local environment differences can change a rebuilt executable
 ## Download and verification
 
 - [Official Windows ZIP](https://hangulpatchstudio.com/dl/200)
-- [VirusTotal report for the ZIP](https://www.virustotal.com/gui/file/578609e5a449b740fea57a4198588ed4779fd54cc2cb8b86a05d0e818022d575)
-- [VirusTotal report for the Windows installer](https://www.virustotal.com/gui/file/aa7f4aa0d1e4aefead7520cdb15ab400622aed202b4615f4d1e8d22b6d8c7265)
+- [VirusTotal report for the ZIP](https://www.virustotal.com/gui/file/e7736bc8523f6cf3f30369f2670a17f01e1b9cb70b15a914e7db992dcdc9b3db)
+- [VirusTotal report for the Windows installer](https://www.virustotal.com/gui/file/0b51f1ec2ecaa1f8efc5ed6c90ad946dfb6211aed13218ea206aba9e9dffb3a3)
