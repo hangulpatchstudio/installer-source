@@ -3,7 +3,9 @@
 게임 원본은 덮어쓰지 않는다. 하는 일은 셋뿐이다.
   1. 원래 KathyRain.exe(엔진 + 게임 데이터)를 KathyRain.ags 로 **이름만** 바꾼다.
   2. AGS 3.6.2 엔진을 KathyRain.exe 로 넣고, 한글 파일(번역·글꼴·플러그인·그림 묶음·SDL2)을 더한다(원래 없는 파일만).
-  3. acsetup.cfg 에 datafile=KathyRain.ags · translation=Korean · [log] file=all:info 를 적는다(원본은 기록 폴더에 보관).
+  3. acsetup.cfg 에 translation=Korean · [log] file=all:info 를 적는다(원본은 기록 폴더에 보관).
+     이 파일은 스팀 클라우드로 기기끼리 맞춰진다. 예전에 적던 datafile=KathyRain.ags 가 한글패치 없는 게임에 가면
+     게임이 켜지지 않아서 이제 적지 않는다(엔진이 KathyRain.ags 를 스스로 찾는다). 남아 있는 것은 clean_cfg 가 걷어 낸다.
 제거는 거꾸로: 더한 파일을 해시가 같을 때만 지우고, .ags 를 exe 로 되돌리고, acsetup.cfg 를 원본으로 돌린다.
 스팀이 파일 검사·업데이트로 원래 exe 를 되돌려 놓은 경우(.ags 가 남음)도 다시 설치·제거할 수 있다.
 """
@@ -15,7 +17,7 @@ AGS = 'KathyRain.ags'
 CFG = 'acsetup.cfg'
 RECORD_DIR = '_hangulpatch_backup'
 RECORD = RECORD_DIR + '/installed_manifest.json'
-ORIG_SIZE = 197487159          # 스팀판 1.0.4 KathyRain.exe
+ORIG_SIZE = 197487159          # 확인한 스팀판 1.0.4 의 KathyRain.exe. 다르면 안내만 한다
 CLIB_TAIL = b'CLIB\x01\x02\x03\x04SIGE'
 VERSION = '20261026_02'
 
@@ -40,8 +42,8 @@ def running():
 
 
 def is_original_exe(p):
-    """원래 스팀판 KathyRain.exe(끝에 게임 데이터 묶음이 붙은 것)인가."""
-    if not p.is_file() or p.stat().st_size != ORIG_SIZE:
+    """원래 KathyRain.exe(끝에 게임 데이터 묶음이 붙은 것)인가. 게임 버전이 달라도 설치를 막지 않으므로 크기는 보지 않는다."""
+    if not p.is_file() or p.stat().st_size < len(CLIB_TAIL):
         return False
     with open(p, 'rb') as f:
         f.seek(-12, 2)
@@ -110,6 +112,20 @@ def set_cfg(text, section, key, value):
     return '\r\n'.join(out) + '\r\n'
 
 
+def clean_cfg(raw):
+    """지난 설치가 적은 값이 원래 설정에 섞여 있으면(스팀 클라우드가 되돌려 놓은 것) 그 줄만 걷어 낸다. 없으면 그대로 돌려준다.
+    공식 한국어가 없는 게임이라 translation=Korean 도 우리만 적는 값이다."""
+    lines, ours = raw.decode('latin-1').splitlines(), ('datafile=' + AGS, 'translation=Korean')
+    if not any(ln.strip() in ours for ln in lines):
+        return raw
+    out = []
+    for ln in [x for x in lines if x.strip() not in (*ours, 'file=all:info')] + ['[']:
+        if out and out[-1].strip() == '[log]' and ln.startswith('['):
+            out.pop()                           # 우리 값만 있던 [log]
+        out.append(ln)
+    return ''.join(ln + '\r\n' for ln in out[:-1]).encode('latin-1')
+
+
 def atomic(p, data):
     p.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix='.kathyrain-', dir=p.parent)
@@ -126,7 +142,8 @@ def _restore_after_steam(game, rec, log):
     """스팀이 원래 exe 를 되돌려 놓았다 — 남은 .ags 는 같은 원본이면 지운다."""
     ags = game / AGS
     if ags.exists():
-        if ags.stat().st_size != ORIG_SIZE or (rec and rec.get('ags_sha256') and sha_file(ags) != rec['ags_sha256']):
+        ours = sha_file(ags) == rec['ags_sha256'] if rec and rec.get('ags_sha256') else ags.stat().st_size in (ORIG_SIZE, (game / EXE).stat().st_size)
+        if not ours:
             raise ValueError('KathyRain.ags 가 원래 게임 데이터와 다릅니다. 손으로 확인해 주세요.')
         ags.unlink()
         log('스팀이 되돌린 원래 실행 파일을 확인했습니다. 남은 KathyRain.ags 를 정리했습니다.')
@@ -165,7 +182,9 @@ def install(game, payload, log=lambda s: None, fail_after=None):
             raise ValueError('설치 기록 또는 KathyRain.ags 가 없습니다. 게임 파일 검사로 원래대로 돌린 뒤 다시 설치해 주세요.')
         fresh = False
     else:
-        raise ValueError('KathyRain.exe 가 원래 스팀판(1.0.4)도, 이 한글패치의 엔진도 아닙니다. 게임 파일 검사 뒤 다시 실행해 주세요.')
+        raise ValueError('KathyRain.exe 가 게임 데이터가 든 원래 실행 파일도, 이 한글패치의 엔진도 아닙니다. 게임 파일 검사 뒤 다시 실행해 주세요.')
+    if (exe if fresh else ags).stat().st_size != ORIG_SIZE:
+        log('확인한 게임 버전(1.0.4)과 다릅니다. 설치는 계속합니다. 그대로인 문장은 한국어로, 바뀐 문장은 원문으로 나옵니다.')
 
     previous = rec['files'] if rec else {}
     staged = {}
@@ -184,9 +203,8 @@ def install(game, payload, log=lambda s: None, fail_after=None):
     record_dir = safe(game, RECORD_DIR)
     cfg_backup = record_dir / 'acsetup.cfg.orig'
     cfg_existed = rec['cfg_existed'] if rec and 'cfg_existed' in rec else cfg.exists()
-    base_cfg = cfg_backup.read_bytes() if cfg_backup.exists() else (cfg.read_bytes() if cfg.exists() else b'')
+    base_cfg = clean_cfg(cfg_backup.read_bytes() if cfg_backup.exists() else (cfg.read_bytes() if cfg.exists() else b''))
     text = base_cfg.decode('latin-1')
-    text = set_cfg(text, 'misc', 'datafile', AGS)
     text = set_cfg(text, 'language', 'translation', 'Korean')
     # 버그 제보용 엔진 기록 — %USERPROFILE%/Saved Games/Adventure Game Studio/ags.log (실행마다 덮어씀, 3~4KB. 2026-10-22 확인)
     text = set_cfg(text, 'log', 'file', 'all:info')
@@ -198,7 +216,7 @@ def install(game, payload, log=lambda s: None, fail_after=None):
     renamed = False
     done = 0
     try:
-        for rel in list(staged) + obsolete + [CFG]:
+        for rel in list(staged) + obsolete + [CFG, RECORD_DIR + '/acsetup.cfg.orig']:
             p = game / rel
             if p.exists():
                 bk = temp / ('%d.bin' % len(undo)); shutil.copy2(p, bk); undo[rel] = bk
@@ -217,6 +235,8 @@ def install(game, payload, log=lambda s: None, fail_after=None):
             ags_sha = rec.get('ags_sha256') or sha_file(ags)
             if sha_file(exe) != engine_sha:
                 undo[EXE] = temp / 'exe.bin'; shutil.copy2(exe, undo[EXE]); atomic(exe, data[EXE])
+        if cfg_backup.exists() and cfg_backup.read_bytes() != base_cfg:
+            atomic(cfg_backup, base_cfg)
         for rel, b in staged.items():
             atomic(safe(game, rel), b); done += 1
             if fail_after is not None and done >= fail_after:
@@ -229,6 +249,8 @@ def install(game, payload, log=lambda s: None, fail_after=None):
                   'cfg_existed': cfg_existed, 'renamed': {EXE: AGS}}
         atomic(safe(game, RECORD), json.dumps(record, ensure_ascii=False, indent=1).encode('utf-8'))
         log('한글 파일 %d개를 넣었습니다(배포 %s).' % (len(staged) + (1 if fresh else 0), man['version']))
+        if any(game.glob('agssave.*')):      # 원래 엔진은 게임 폴더에 저장한다. 새 엔진은 그 형식을 읽지 못하고 '저장된 게임/Kathy Rain' 을 쓴다
+            log('한글패치 없이 하던 저장은 이어서 할 수 없습니다. 파일은 그대로 두었고, 한글패치를 제거하면 다시 보입니다.')
         return record
     except Exception:
         for rel, bk in undo.items():
@@ -287,6 +309,9 @@ def uninstall(game, log=lambda s: None):
     bk = record_dir / 'acsetup.cfg.orig'
     if bk.exists():
         shutil.copy2(bk, cfg)
+        original = clean_cfg(bk.read_bytes())
+        if original != bk.read_bytes():
+            atomic(cfg, original)
     elif not rec.get('cfg_existed', True) and cfg.exists():
         cfg.unlink()
     shutil.rmtree(record_dir, ignore_errors=True)

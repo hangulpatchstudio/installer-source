@@ -6,6 +6,8 @@ from tkinter import ttk, filedialog
 
 HERE = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
 sys.path.insert(0, str(HERE))
+# 설치 자료는 ZIP 을 푼 폴더에 설치기와 나란히 들어 있다. 스팀덱도 같은 파일을 쓴다.
+PAYLOAD = (Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else HERE) / 'payload.zip'
 from engine import install, uninstall, VERSION, EXE
 
 TR_ROUND = 2
@@ -100,7 +102,9 @@ class Wizard:
         def work():
             try:
                 if apply:
-                    install(path, HERE / 'payload.zip', lambda s: self.q.put(('log', s)))
+                    if not PAYLOAD.is_file():
+                        raise ValueError('설치 자료(payload.zip)가 없습니다. ZIP 파일 전체를 새 폴더에 풀고 그 안의 설치기를 실행해 주세요.')
+                    install(path, PAYLOAD, lambda s: self.q.put(('log', s)))
                 else:
                     uninstall(path, lambda s: self.q.put(('log', s)))
                 self.q.put(('done', '설치 완료 — 스팀에서 게임을 실행해 주세요.' if apply else '제거 완료'))
