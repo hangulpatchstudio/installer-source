@@ -25,6 +25,7 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 
 | Patch | Release | Installer source |
 | --- | --- | --- |
+| 타이니 로그 (Tiny Rogues) · Steam alpha | [20261228](installers/tiny-rogues/20261228/) | Verified |
 | 폴아웃 4 (Fallout 4) | [20261226](installers/fallout-4/20261226/) | Verified |
 | 디필레이드 (Defilade) | [20261226](installers/defilade/20261226/) | Verified |
 | 타이니 로그 (Tiny Rogues) · Steam alpha | [20261225](installers/tiny-rogues/20261225/) | Verified |
