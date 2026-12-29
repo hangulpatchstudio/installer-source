@@ -1,0 +1,2 @@
+3cbe173e1639bb95f606325f8f165f39ac189cbb96f81bd29ee6cbda1db39726  wildermyth-20261229-exe.zip
+9d779cb320c40d471b96d55ce1c82bbbece9014d4ac1e8d937e7ce2ed9d43ee9  wildermyth-20261229/Wildermyth_한글패치설치.exe
