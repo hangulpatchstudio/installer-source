@@ -25,6 +25,7 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 
 | Patch | Release | Installer source |
 | --- | --- | --- |
+| 몽땅 캔으로(Can 'Em All) | [20261230](installers/can-em-all/20261230/) | Verified |
 | 디필레이드 (Defilade) | [20261230](installers/defilade/20261230/) | Verified |
 | 와일더미스 (Wildermyth) | [20261229](installers/wildermyth/20261229/) | Verified |
 | 타이니 로그 (Tiny Rogues) · Steam alpha | [20261228](installers/tiny-rogues/20261228/) | Verified |
