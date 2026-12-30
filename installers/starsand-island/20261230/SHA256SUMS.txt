@@ -1,0 +1,3 @@
+481fa076a70f5f0327c6d3b5d82bbab98642e7b634714f290afaaab26c0219a7  starsand-island-20261230-mod.zip
+5d9835f46ea2f4dc98f6a8eea06f5de961c9c3c48dfe938abf8450adbd01d6ba  starsand-island-20261230/HPS-STARSAND-ISLAND-KOREAN.mod.zip
+ffa88cf7b61be1b49b7655021dd5fe39ac6a55ef8f34fbcc4f0d0ebf7f6bd474  starsand-island-20261230/deck_install.py
