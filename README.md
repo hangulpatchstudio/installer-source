@@ -25,6 +25,7 @@ The source snapshots cover our installer logic. The game, patch payload, and bun
 
 | Patch | Release | Installer source |
 | --- | --- | --- |
+| 디필레이드 (Defilade) | [20270102](installers/defilade/20270102/) | Verified |
 | Probably Stolen | [20261231](installers/probably-stolen/20261231/) | Verified |
 | 몽땅 캔으로(Can 'Em All) | [20261230](installers/can-em-all/20261230/) | Verified |
 | 디필레이드 (Defilade) | [20261230](installers/defilade/20261230/) | Verified |
